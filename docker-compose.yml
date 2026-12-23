@@ -1,0 +1,16 @@
+services:
+  pipeline:
+    build: .
+    image: identiflow
+    # Create the demo data on first start, then keep watching for new files.
+    command: sh -c "test -f data/generator_truth.json || python -m src.generate_events; exec python -m src.pipeline watch"
+    volumes: [identiflow-data:/app/data]
+    restart: unless-stopped
+  dashboard:
+    image: identiflow
+    depends_on: [pipeline]
+    ports: ["8501:8501"]
+    volumes: [identiflow-data:/app/data]
+    restart: unless-stopped
+volumes:
+  identiflow-data:

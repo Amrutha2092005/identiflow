@@ -1,0 +1,47 @@
+# Every tunable lives here. Override the data directory with IDENTIFLOW_DATA_DIR.
+data_dir: data
+timezone: Asia/Kolkata        # event times are stored as local time in this zone
+
+generator:
+  seed: 42
+  events: 100000
+  days: 7
+  batch_hours: 6              # one file per source system per batch
+  failure_rate: 0.0265
+  dirty:                      # share of events given each defect
+    missing_value: 0.004
+    invalid_timestamp: 0.003
+    future_timestamp: 0.0005
+    invalid_latency: 0.002
+    unknown_auth_type: 0.001
+    messy_format: 0.05        # fixable: casing, spacing, units
+    duplicate: 0.01           # identical event sent again
+    id_conflict: 0.0005       # same event_id, different content
+    delayed: 0.015            # arrives 1-3 batches late
+    malformed_line: 0.0002    # unparseable line
+
+validation:
+  max_response_time_ms: 60000
+  max_future_minutes: 5       # tolerated clock skew against file arrival time
+  earliest_timestamp: "2020-01-01"
+  late_after_minutes: 360
+
+reference:
+  auth_types: [OTP, FINGERPRINT, IRIS, FACE, DEMOGRAPHIC]
+  auth_type_aliases: {FINGER: FINGERPRINT, FP: FINGERPRINT, ONE_TIME_PASSWORD: OTP, FACIAL: FACE, DEMO: DEMOGRAPHIC}
+  status_aliases: {SUCCESS: SUCCESS, OK: SUCCESS, PASS: SUCCESS, FAILURE: FAILURE, FAILED: FAILURE, FAIL: FAILURE, ERROR: FAILURE}
+  failure_reasons: [Timeout, Validation, Service error, Other]
+  services: [SVC001, SVC002, SVC003, SVC004, SVC005, SVC006, SVC007, SVC008]
+  regions: [Andhra Pradesh, Bihar, Delhi, Gujarat, Jharkhand, Karnataka, Kerala, Maharashtra, Rajasthan, Tamil Nadu, Uttar Pradesh, West Bengal]
+  source_systems: [Service_A, Service_B, Service_C, Service_D]
+
+monitoring:
+  dimensions: [service_id, region]
+  lookback_hours: 72
+  min_baseline_hours: 12
+  min_events: 20
+  failure_p_value: 0.00001    # strict: thousands of hour/slice pairs are tested
+  failure_min_count: 5
+  failure_min_ratio: 2.0
+  latency_robust_z: 6.0
+  latency_min_ratio: 1.5

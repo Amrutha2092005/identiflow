@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.env
+.DS_Store
+# Generated data is reproducible, so only the folder layout is tracked.
+data/**
+!data/*/
+!data/*/.gitkeep
